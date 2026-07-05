@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Robot Fear & Greed</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup" aria-label="Robot Fear & Greed">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img">
+              <path d="M7 8.5h10a3 3 0 0 1 3 3v4.1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-4.1a3 3 0 0 1 3-3Z"></path>
+              <path d="M9 8.5V5.8M15 8.5V5.8M8.4 14h.1M15.5 14h.1M9.7 17h4.6"></path>
+            </svg>
+          </span>
+          <div>
+            <h1>Robot Fear & Greed</h1>
+            <p id="snapshotLabel">Preparing live public signals</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="live-state" id="liveState">
+            <span class="status-dot"></span>
+            <span id="liveStateText">Starting</span>
+          </span>
+
+          <button class="primary-button" id="refreshButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12a8 8 0 0 1 13.7-5.6"></path>
+              <path d="M18 3v5h-5"></path>
+              <path d="M20 12a8 8 0 0 1-13.7 5.6"></path>
+              <path d="M6 21v-5h5"></path>
+            </svg>
+            Refresh
+          </button>
+
+          <div class="segmented" aria-label="Time window">
+            <button type="button" class="segment-button" data-window="1D">1D</button>
+            <button type="button" class="segment-button active" data-window="7D">7D</button>
+            <button type="button" class="segment-button" data-window="30D">30D</button>
+          </div>
+
+          <div class="segmented" aria-label="Robot segment">
+            <button type="button" class="segment-button active" data-segment="global">Global</button>
+            <button type="button" class="segment-button" data-segment="humanoids">Humanoids</button>
+            <button type="button" class="segment-button" data-segment="quadrupeds">Quadrupeds</button>
+          </div>
+
+          <button class="icon-button" id="copyButton" type="button" title="Copy snapshot JSON" aria-label="Copy snapshot JSON">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 8h11v11H8Z"></path>
+              <path d="M5 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="primary-grid" aria-label="Robot sentiment dashboard">
+          <article class="panel signal-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Signal Stack</h2>
+                <p>Weighted public-signal inputs</p>
+              </div>
+              <span class="score-scale">0-100</span>
+            </div>
+            <div class="signal-table-head" aria-hidden="true">
+              <span>Signal</span>
+              <span>Weight</span>
+              <span>Impact</span>
+              <span>Score</span>
+            </div>
+            <div class="signal-list" id="signalList"></div>
+            <div class="legend-row">
+              <span><i class="legend-dot positive"></i>Greed pressure</span>
+              <span><i class="legend-dot neutral"></i>Neutral</span>
+              <span><i class="legend-dot negative"></i>Fear pressure</span>
+            </div>
+          </article>
+
+          <article class="panel gauge-panel">
+            <div class="panel-heading centered">
+              <div>
+                <h2>Confluence Index</h2>
+                <p>Weighted average of current public signals</p>
+              </div>
+            </div>
+
+            <div class="gauge-zone">
+              <div class="gauge-ring" id="gaugeRing" aria-hidden="true">
+                <div class="gauge-inner">
+                  <span class="gauge-score" id="mainScore">--</span>
+                  <span class="gauge-state" id="mainState">Loading</span>
+                  <span class="gauge-caption" id="mainCaption">Fetching live data</span>
+                </div>
+              </div>
+              <div class="gauge-scale" aria-hidden="true">
+                <span>0</span>
+                <span>25</span>
+                <span>50</span>
+                <span>75</span>
+                <span>100</span>
+              </div>
+            </div>
+
+            <div class="confidence-card">
+              <div>
+                <span class="micro-label">Confidence</span>
+                <strong id="confidenceLabel">Calculating</strong>
+              </div>
+              <div class="confidence-bars" id="confidenceBars" aria-hidden="true"></div>
+              <strong id="confidenceScore">-- / 10</strong>
+            </div>
+          </article>
+
+          <article class="panel split-panel">
+            <div class="split-card" id="humanoidCard">
+              <div class="split-head">
+                <h2>Humanoids</h2>
+                <span id="humanoidDelta">--</span>
+              </div>
+              <div class="mini-gauge" style="--mini-score: 50">
+                <span id="humanoidScore">--</span>
+              </div>
+              <strong id="humanoidState">Loading</strong>
+              <svg class="sparkline" id="humanoidSparkline" viewBox="0 0 260 82" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <div class="split-meta">
+                <span id="humanoidArticleCount">0 articles</span>
+                <span id="humanoidTone">Tone --</span>
+              </div>
+            </div>
+
+            <div class="split-card" id="quadrupedCard">
+              <div class="split-head">
+                <h2>Quadrupeds</h2>
+                <span id="quadrupedDelta">--</span>
+              </div>
+              <div class="mini-gauge" style="--mini-score: 50">
+                <span id="quadrupedScore">--</span>
+              </div>
+              <strong id="quadrupedState">Loading</strong>
+              <svg class="sparkline" id="quadrupedSparkline" viewBox="0 0 260 82" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <div class="split-meta">
+                <span id="quadrupedArticleCount">0 articles</span>
+                <span id="quadrupedTone">Tone --</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel source-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Live Source Tape</h2>
+                <p id="sourceSubhead">Latest robot market signals from public feeds</p>
+              </div>
+              <div class="source-tools">
+                <select id="signalFilter" aria-label="Signal filter">
+                  <option value="all">All signals</option>
+                  <option value="buyer">Buyer intent</option>
+                  <option value="availability">Product availability</option>
+                  <option value="risk">Event risk</option>
+                  <option value="positive">Positive tone</option>
+                  <option value="negative">Negative tone</option>
+                </select>
+                <a class="source-link" href="https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/" target="_blank" rel="noreferrer">GDELT source</a>
+              </div>
+            </div>
+            <div class="source-table-wrap">
+              <table class="source-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Headline</th>
+                    <th>Segment</th>
+                    <th>Signal</th>
+                    <th>Source</th>
+                    <th>Country</th>
+                    <th>Sentiment</th>
+                    <th>Link</th>
+                  </tr>
+                </thead>
+                <tbody id="sourceRows"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <aside class="panel method-panel">
+            <div class="method-head">
+              <span class="method-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3v18"></path>
+                  <path d="M5 8h14"></path>
+                  <path d="M7 8l-3 6h6Z"></path>
+                  <path d="M17 8l-3 6h6Z"></path>
+                </svg>
+              </span>
+              <div>
+                <h2>Methodology</h2>
+                <p>Public-signal index, not a verified purchase ledger.</p>
+              </div>
+            </div>
+            <div class="method-list">
+              <div>
+                <strong>News Tone</strong>
+                <span>Title sentiment plus GDELT tone when present.</span>
+              </div>
+              <div>
+                <strong>Coverage Momentum</strong>
+                <span>Recent volume versus earlier volume in the selected window.</span>
+              </div>
+              <div>
+                <strong>Buyer Intent</strong>
+                <span>Orders, pilots, RFQs, deployments, pricing, financing, and search-style intent terms.</span>
+              </div>
+              <div>
+                <strong>Market Proxy</strong>
+                <span>Optional public robotics equities/ETF momentum when the browser permits access.</span>
+              </div>
+              <div>
+                <strong>Product Availability</strong>
+                <span>Launches, model releases, shipping, lead time, distributor, inventory, and backorder signals.</span>
+              </div>
+              <div>
+                <strong>Event Risk</strong>
+                <span>Safety, policy, lawsuit, ban, delay, recall, and macro risk signals. More risk lowers the index.</span>
+              </div>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
